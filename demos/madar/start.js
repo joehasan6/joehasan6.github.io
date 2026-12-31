@@ -1,0 +1,1 @@
+const chunks={};window.localChunk=file=>chunks[file]||=new Promise((resolve,reject)=>{const js=document.createElement('script');js.src=file+'.js';js.onload=resolve;js.onerror=reject;document.head.appendChild(js)});
