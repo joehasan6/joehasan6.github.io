@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-local="true" lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="application-version" content="ui-rebuild-b">
+  <meta name="description" content="إدارة فروع RADIUS وصلاحيات أجهزة MikroTik">
+  <title>Radius Control</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'"><link rel="icon" href="data:,"><link rel="stylesheet" href="app.css"></head>
+<body>
+  <button id="languageButton" class="floating-control" type="button" aria-label="Change language">English</button>
+  <main id="loginView" class="login-layout">
+    <button id="loginThemeButton" class="icon-button login-theme-control" type="button" aria-label="Toggle theme" aria-pressed="false"></button>
+    <section class="login-panel" aria-label="Radius Control">
+      <div class="auth-shell">
+      <form id="loginForm" class="auth-card">
+        <header class="auth-brand" dir="ltr">
+          <div class="auth-emblem" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="4" fill="currentColor"/><path d="M12 11a9 9 0 0 0 0 14m12 0a9 9 0 0 0 0-14M8 6a15.6 15.6 0 0 0 0 24m20 0a15.6 15.6 0 0 0 0-24" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+          <h1 id="loginBrand" dir="ltr">Radius Control</h1>
+          <p class="auth-subtitle" dir="ltr">Network Operations</p>
+        </header>
+        <label class="auth-role"><span data-i18n="accountType">نوع الحساب</span><select id="loginRole"><option value="operator" data-i18n="operator">مشغل</option><option value="admin" data-i18n="branchAdmin">مدير فرع</option><option value="root">Root</option></select></label>
+        <label id="loginBranchWrap"><span data-i18n="branch">الفرع</span><select id="loginBranch"><option value="" data-i18n="chooseBranch">اختر الفرع</option></select></label>
+        <label class="auth-user"><span data-i18n="username">اسم المستخدم</span><input id="loginUsername" name="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+        <div id="loginPassword"></div>
+        <p id="loginError" class="field-error hidden" role="alert"></p>
+        <button class="primary wide" type="submit" data-i18n="signIn">تسجيل الدخول</button>
+      </form>
+      </div>
+    </section>
+  </main>
+  <div id="appView" class="app-shell collapsed hidden">
+    <a class="skip-link" href="#workspaceMain" data-i18n="skipToContent">تخطي إلى المحتوى</a>
+    <button id="sidebarOverlay" class="sidebar-overlay hidden" type="button" aria-label="Close navigation" tabindex="-1"></button>
+    <aside id="sidebar" class="sidebar">
+      <button id="closeSidebar" class="icon-button sidebar-close" type="button" aria-label="Close navigation">×</button>
+      <div class="sidebar-brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="4" fill="currentColor"/><path d="M12 11a9 9 0 0 0 0 14m12 0a9 9 0 0 0 0-14M8 6a15.6 15.6 0 0 0 0 24m20 0a15.6 15.6 0 0 0 0-24" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><b dir="ltr">Radius Control</b></div>
+      <p class="nav-label" data-i18n="workspace">مساحة العمل</p>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-status"><span class="live-dot"></span><div><b data-i18n="sessionActive">الجلسة موثّقة</b><small data-i18n="healthOnDemand">فحص الاتصال عند الطلب</small></div></div>
+      <button id="collapseSidebar" class="nav-control" type="button" aria-label="Collapse sidebar"><span>‹</span><b data-i18n="collapse">تصغير القائمة</b></button>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button id="mobileMenu" class="icon-button mobile-only" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="breadcrumbs"><span id="branchMark"></span><b id="branchName"></b><span id="breadcrumbCurrent"></span></div>
+        <div class="top-search hidden"><span>⌕</span><input id="globalSearch" type="search" placeholder="بحث في الصفحة" aria-label="Search this page"></div>
+        <div class="topbar-actions">
+          <button id="commandButton" class="icon-button" type="button" aria-label="Commands (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K" disabled></button>
+          <button id="notificationButton" class="icon-button notification-button" type="button" aria-label="Notifications" hidden>◌</button>
+          <button type="button" id="headerLanguage" class="ghost"></button>
+          <button id="themeButton" class="icon-button" type="button" aria-label="Toggle theme">◐</button>
+          <button id="accountButton" class="account-button" type="button" aria-haspopup="menu" aria-expanded="false"><span id="avatar" class="avatar">RC</span><span class="account-copy"><b id="accountName"></b><small id="accountRole"></small></span><span>⌄</span></button>
+          <div id="accountMenu" class="account-menu hidden" role="menu">
+            <div class="account-menu-head"><span id="menuAvatar" class="avatar">RC</span><div><b id="menuAccountName"></b><small id="menuAccountRole"></small></div></div>
+            <button data-action="profile" role="menuitem" data-i18n="profile">الملف الشخصي</button>
+            <button data-action="password" role="menuitem" data-i18n="changePassword">تغيير كلمة المرور</button>
+            <button data-action="language" role="menuitem" data-i18n="language">اللغة</button>
+            <button data-action="theme" role="menuitem" data-i18n="theme">المظهر</button>
+            <button id="accentButton" type="button" data-action="accent" role="menuitem">لون التمييز</button>
+            <hr><button data-action="logout" class="danger-text" role="menuitem" data-i18n="logout">تسجيل الخروج</button>
+          </div>
+        </div>
+      </header>
+      <main id="workspaceMain" class="page" tabindex="-1">
+        <div id="impersonationBanner" class="impersonation-banner hidden"></div>
+        <header class="page-header"><div><p id="pageEyebrow" class="eyebrow"></p><h1 id="pageTitle"></h1><p id="pageDescription"></p></div><div id="pageActions"></div></header>
+        <div id="pageContent"></div>
+      </main>
+    </div>
+  </div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="pageStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="modal" class="modal" aria-labelledby="modalTitle">
+    <form method="dialog" id="modalForm">
+      <header><div><p id="modalEyebrow" class="eyebrow"></p><h2 id="modalTitle"></h2></div><button type="button" value="cancel" class="icon-button" aria-label="Close">×</button></header>
+      <div id="modalBody" class="modal-body"></div>
+      <footer id="modalFooter"></footer>
+    </form>
+  </dialog>
+  <dialog id="confirmModal" class="modal" aria-labelledby="confirmTitle">
+    <form method="dialog" id="confirmForm">
+      <header><h2 id="confirmTitle"></h2><button type="button" value="cancel" class="icon-button" aria-label="Close">×</button></header>
+      <div id="confirmBody" class="modal-body"></div>
+      <footer><button id="confirmCancel" class="ghost" type="button"></button><button id="confirmSubmit" class="danger" type="submit"></button></footer>
+    </form>
+  </dialog>
+  <dialog id="commandPalette" class="modal command-dialog" aria-labelledby="commandTitle">
+    <header><h2 id="commandTitle">لوحة الأوامر</h2><button class="icon-button" type="button" aria-label="Close">×</button></header>
+    <div class="modal-body"><input id="commandInput" type="search" role="combobox" aria-autocomplete="list" aria-controls="commandResults" aria-expanded="false" autocomplete="off"><div id="commandResults" class="command-results" role="listbox" aria-label="Commands"></div><p id="commandEmpty" class="muted hidden"></p></div>
+  </dialog>
+  <script defer src="app.js"></script>
+</body>
+</html>
